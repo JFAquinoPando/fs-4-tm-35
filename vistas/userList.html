@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD de Usuarios</title>
+</head>
+<body>
+    <h1>CRUD DE USUARIOS</h1>
+    <hr>
+    <form action="/usuario" method="post" enctype="application/x-www-form-urlencoded">
+        <label for="nombre">Nombre del usuario</label>
+        <input type="text" id="nombre" placeholder="Ej: Juan">
+        <button>Enviar</button>
+    </form>
+    <ul>
+    </ul>
+    <script type="module">
+        const $ = (selector) => {
+            return document.querySelector(selector)
+        }
+
+        const formulario = $("form")
+        const listado = $("ul")
+
+        formulario.addEventListener("submit", (evento) =>{
+            evento.preventDefault()
+            console.log(evento.target.querySelector("#nombre").value);
+            const nombre = $("#nombre").value
+            
+            fetch(formulario.action, {
+                method: formulario.method,
+                body: `nombre=${nombre}`,
+                headers: {
+                    'Content-Type': `${formulario.enctype}`
+                }
+            })
+        })
+    </script>
+</body>
+</html>
