@@ -1,18 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD de Usuarios</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
 </head>
+
 <body>
     <h1>CRUD DE USUARIOS</h1>
     <hr>
     <form action="/usuario" method="post" enctype="application/x-www-form-urlencoded">
         <label for="nombre">Nombre del usuario</label>
-        <input type="text" id="nombre" placeholder="Ej: Juan">
-        <button>Enviar</button>
+        <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan" required>
+        <button type="submit">Enviar</button>
     </form>
+    <h2>Usuarios registrados:</h2>
     <ul>
     </ul>
     <script type="module">
@@ -22,20 +28,67 @@
 
         const formulario = $("form")
         const listado = $("ul")
+        const inputNombre = $("#nombre")
 
-        formulario.addEventListener("submit", (evento) =>{
+        // Cargar lista inicial de usuarios
+        const cargarUsuarios = async () => {
+            try {
+                const respuesta = await fetch("/usuario")
+                const usuarios = await respuesta.json()
+
+
+
+                listado.innerHTML = ""
+                usuarios.forEach(usuario => {
+                    const li = document.createElement("li")
+                    li.textContent = usuario
+                    listado.appendChild(li)
+                })
+
+
+            } catch (error) {
+                Swal.fire({
+                    title: "Respuesta del servidor",
+                    text: `Error al cargar usuarios:, ${error}`,
+                    icon: "error"
+                });
+                console.error("Error al cargar usuarios:", error)
+            }
+        }
+
+        // Cargar usuarios al iniciar
+        cargarUsuarios()
+
+        // Agregar nuevo usuario
+        formulario.addEventListener("submit", async (evento) => {
             evento.preventDefault()
-            console.log(evento.target.querySelector("#nombre").value);
-            const nombre = $("#nombre").value
-            
-            fetch(formulario.action, {
-                method: formulario.method,
-                body: `nombre=${nombre}`,
-                headers: {
-                    'Content-Type': `${formulario.enctype}`
-                }
-            })
+            const nombre = inputNombre.value.trim()
+
+            if (!nombre) {
+                alert("Por favor ingresa un nombre")
+                return
+            }
+
+            try {
+                const respuesta = await fetch(formulario.action, {
+                    method: formulario.method,
+                    body: `nombre=${nombre}`,
+                    headers: {
+                        'Content-Type': formulario.enctype
+                    }
+                })
+
+                const datos = await respuesta.json()
+                console.log(datos.respuesta)
+
+                // Limpiar formulario y recargar lista
+                inputNombre.value = ""
+                cargarUsuarios()
+            } catch (error) {
+                console.error("Error al agregar usuario:", error)
+            }
         })
     </script>
 </body>
+
 </html>

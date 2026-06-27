@@ -16,7 +16,7 @@ const validarDatos = (peticion, respuesta, siguienteFuncion) => {
     // ![] --> true | ![1,2,3,5] --> !4 --> !true --> false
 
     if (!errores.isEmpty()) {
-        return respuesta.send({"mensaje": "No se puede guardar usuario"})
+        return respuesta.send({"respuesta": "No se puede guardar usuario"})
     }
     siguienteFuncion()
 }
